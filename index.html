@@ -60,7 +60,7 @@
 
         <!-- Header -->
         <header class="glass-card rounded-2xl p-3 sm:p-4 mb-6 flex items-center justify-between gap-3 sticky top-3 z-40">
-            <div id="brand-trigger" onclick="handleBrandTap()" class="flex items-center gap-2.5 cursor-pointer select-none" title="Tap 5x untuk buka akses Admin">
+            <div id="brand-trigger" onclick="handleBrandTap()" class="flex items-center gap-2.5 cursor-pointer select-none" title="kedai.wapi">
                 <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-400 to-blue-600 flex items-center justify-center shadow-lg shadow-sky-500/25 shrink-0">
                     <i data-lucide="gamepad-2" class="w-5 h-5 text-white"></i>
                 </div>
@@ -72,9 +72,9 @@
                 </div>
             </div>
 
-            <!-- Toggle View Button -->
+            <!-- Toggle View Button (sentiasa kelihatan & dikunci PIN 150310) -->
             <button id="toggle-view-btn" type="button" onclick="toggleView()"
-                class="hidden items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200 transition-all active:scale-95 shrink-0">
+                class="flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200 transition-all active:scale-95 shrink-0">
                 <i id="toggle-view-icon" data-lucide="shield-check" class="w-4 h-4 text-sky-400"></i>
                 <span id="toggle-view-text">Admin Panel</span>
                 <span id="admin-badge-count" class="hidden ml-0.5 px-1.5 py-0.5 text-[10px] rounded-full bg-sky-500 text-white font-bold">0</span>
@@ -336,7 +336,6 @@
 
         window.addEventListener('DOMContentLoaded', () => {
             if (window.lucide) lucide.createIcons();
-            checkAdminShortcut();
             renderCategoryButtons();
             renderDynamicFields(currentCategory);
             renderPresetDropdown();
@@ -346,28 +345,12 @@
             renderAdminCatalog();
         });
 
-        window.addEventListener('hashchange', checkAdminShortcut);
-
-        function checkAdminShortcut() {
-            const hash = (window.location.hash || '').toLowerCase();
-            const queryAdmin = new URLSearchParams(window.location.search).get('admin') === '1';
-            const btn = document.getElementById('toggle-view-btn');
-            if (!btn) return;
-            if (hash.includes('admin') || queryAdmin || isAdminUnlocked) {
-                btn.classList.remove('hidden');
-                btn.classList.add('flex');
-            }
-        }
-
         function handleBrandTap() {
             brandTapCount += 1;
             clearTimeout(brandTapTimer);
             brandTapTimer = setTimeout(() => { brandTapCount = 0; }, 2000);
             if (brandTapCount >= 5) {
                 brandTapCount = 0;
-                const btn = document.getElementById('toggle-view-btn');
-                btn.classList.remove('hidden');
-                btn.classList.add('flex');
                 toggleView();
             }
         }
@@ -380,62 +363,7 @@
                 error: 'bg-rose-500/20 border-rose-400/40 text-rose-200',
                 info: 'bg-sky-500/20 border-sky-400/40 text-sky-200'
             };
-            toast.className = `pointer-events-auto glass-card px-4 py-3 rounded-xl border text-xs font-semibold shadow-xl animate-fade-in ${colors[type] || colors.info}`;
-            toast.textContent = message;
-            container.appendChild(toast);
-            setTimeout(() => {
-                toast.style.opacity = '0';
-                toast.style.transition = 'opacity 0.25s ease';
-                setTimeout(() => toast.remove(), 250);
-            }, 3000);
-        }
-
-        function getCatalog() {
-            try {
-                const parsed = JSON.parse(localStorage.getItem(CATALOG_KEY));
-                if (!parsed || !parsed.services || !Array.isArray(parsed.products)) return cloneDefaultCatalog();
-                return parsed;
-            } catch {
-                return cloneDefaultCatalog();
-            }
-        }
-
-        function saveCatalog(catalog) {
-            localStorage.setItem(CATALOG_KEY, JSON.stringify(catalog));
-            renderCategoryButtons();
-            renderPresetDropdown();
-            renderAdminCatalog();
-        }
-
-        function getOrders() {
-            try { return JSON.parse(localStorage.getItem(ORDERS_KEY)) || []; }
-            catch { return []; }
-        }
-
-        function saveOrders(orders) {
-            localStorage.setItem(ORDERS_KEY, JSON.stringify(orders));
-            updateAdminBadge();
-        }
-
-        function getSellerWA() { return localStorage.getItem(SELLER_WA_KEY) || '60123456789'; }
-        function loadSellerWA() { document.getElementById('seller-wa-input').value = getSellerWA(); }
-
-        function saveSellerWA() {
-            let num = document.getElementById('seller-wa-input').value.trim().replace(/[^0-9]/g, '');
-            if (!num) return showToast('Masukkan nombor WhatsApp yang sah.', 'error');
-            if (num.startsWith('0')) num = '6' + num;
-            localStorage.setItem(SELLER_WA_KEY, num);
-            document.getElementById('seller-wa-input').value = num;
-            showToast('Nombor WhatsApp seller disimpan!', 'success');
-        }
-
-        function formatPhone(raw) {
-            let clean = raw.replace(/[^0-9]/g, '');
-            if (clean.startsWith('0')) clean = '6' + clean;
-            return clean;
-        }
-
-        function generateOrderId() { return `#WP-${Math.floor(1000 + Math.random() * 9000)}`; }
+            toast.className = `pointer-events-auto glass-card px-4 py-3 rounded-xl border text-xs font-semibold shadow-xl animate-fade-in ${colors[type] \vert{}\vert{} colors.info}`; toast.textContent = message; container.appendChild(toast); setTimeout(() => { toast.style.opacity = '0'; toast.style.transition = 'opacity 0.25s ease'; setTimeout(() => toast.remove(), 250); }, 3000); }  function getCatalog() { try { const parsed = JSON.parse(localStorage.getItem(CATALOG_KEY)); if (!parsed \vert{}\vert{} !parsed.services \vert{}\vert{} !Array.isArray(parsed.products)) return cloneDefaultCatalog(); return parsed; } catch { return cloneDefaultCatalog(); } }  function saveCatalog(catalog) { localStorage.setItem(CATALOG_KEY, JSON.stringify(catalog)); renderCategoryButtons(); renderPresetDropdown(); renderAdminCatalog(); }  function getOrders() { try { return JSON.parse(localStorage.getItem(ORDERS_KEY)) \vert{}\vert{} []; } catch { return []; } }  function saveOrders(orders) { localStorage.setItem(ORDERS_KEY, JSON.stringify(orders)); updateAdminBadge(); }  function getSellerWA() { return localStorage.getItem(SELLER_WA_KEY) \vert{}\vert{} '60123456789'; } function loadSellerWA() { document.getElementById('seller-wa-input').value = getSellerWA(); }  function saveSellerWA() { let num = document.getElementById('seller-wa-input').value.trim().replace(/[^0-9]/g, ''); if (!num) return showToast('Masukkan nombor WhatsApp yang sah.', 'error'); if (num.startsWith('0')) num = '6' + num; localStorage.setItem(SELLER_WA_KEY, num); document.getElementById('seller-wa-input').value = num; showToast('Nombor WhatsApp seller disimpan!', 'success'); }  function formatPhone(raw) { let clean = raw.replace(/[^0-9]/g, ''); if (clean.startsWith('0')) clean = '6' + clean; return clean; }  function generateOrderId() { return `#WP-${Math.floor(1000 + Math.random() * 9000)}`; }
 
         function updateAdminBadge() {
             const activeCount = getOrders().filter(o => o.status !== 'Siap!').length;
@@ -500,11 +428,7 @@
                 const enabled = catalog.services[name] !== false;
                 const isActive = currentCategory === name;
 
-                btn.className = `cat-btn flex items-center gap-2.5 p-3 rounded-xl border text-left transition-all active:scale-95 ${
-                    isActive
-                        ? 'bg-sky-500/15 border-sky-400/60 text-white'
-                        : 'bg-white/[0.03] border-white/10 text-slate-300 hover:bg-white/[0.07]'
-                } ${!enabled ? 'opacity-60' : ''}`;
+                btn.className = `cat-btn flex items-center gap-2.5 p-3 rounded-xl border text-left transition-all active:scale-95 ${ isActive ? 'bg-sky-500/15 border-sky-400/60 text-white' : 'bg-white/[0.03] border-white/10 text-slate-300 hover:bg-white/[0.07]' } ${!enabled ? 'opacity-60' : ''}`;
 
                 btn.innerHTML = `
                     <span class="text-lg">${meta.icon}</span>
@@ -583,7 +507,7 @@
             const f2 = document.getElementById('dyn-field-2')?.value.trim() || '';
             let details = f1;
             if (currentCategory === 'Diamond MLBB') details = `ID: ${f1} (${f2})`;
-            if (currentCategory === 'Jasa Cari Akaun' && f2) details = `${f1} | Spec: ${f2}`;
+            if (currentCategory === 'Jasa Cari Akaun' && f2) details = `${f1} \vert{} Spec:${f2}`;
 
             const itemDesc = document.getElementById('item-desc').value.trim();
             const price = parseFloat(document.getElementById('item-price').value).toFixed(2);
@@ -613,181 +537,4 @@
 👤 *Nama:* ${custName}
 📱 *No. WA:* ${custWA}`;
 
-            const waUrl = `https://wa.me/${getSellerWA()}?text=${encodeURIComponent(waMessage)}`;
-            showToast(`Order ${orderId} disimpan! Membuka WhatsApp...`, 'success');
-            document.getElementById('track-input').value = orderId;
-            trackOrder();
-            document.getElementById('order-form').reset();
-            selectCategory(currentCategory);
-            setTimeout(() => window.open(waUrl, '_blank'), 400);
-        }
-
-        function trackOrder() {
-            const raw = document.getElementById('track-input').value.trim().toUpperCase();
-            const box = document.getElementById('track-result');
-            if (!raw) return showToast('Masukkan Order ID dulu ya.', 'error');
-            const id = raw.startsWith('#') ? raw : '#' + raw;
-            const order = getOrders().find(o => o.id.toUpperCase() === id);
-            box.classList.remove('hidden');
-            if (!order) {
-                box.innerHTML = `<p class="text-rose-400 text-xs">Order ID <strong>${escapeAttr(id)}</strong> tak jumpa.</p>`;
-                return;
-            }
-            box.innerHTML = `
-                <div class="flex items-start justify-between gap-2 mb-2">
-                    <div><div class="font-bold text-white text-sm">${escapeAttr(order.id)} • ${escapeAttr(order.category)}</div><div class="text-xs text-slate-400">${escapeAttr(order.item)} (RM ${escapeAttr(order.price)})</div></div>
-                    ${getStatusBadgeHTML(order.status)}
-                </div>
-                <div class="text-[11px] text-slate-400 border-t border-white/10 pt-2 flex justify-between"><span>${escapeAttr(order.details)}</span><span>${escapeAttr(order.timestamp)}</span></div>`;
-        }
-
-        function getStatusBadgeHTML(status) {
-            if (status === 'Menunggu') return `<span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-400 border border-amber-500/30">Menunggu</span>`;
-            if (status === 'Dalam Proses') return `<span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-sky-500/15 text-sky-400 border border-sky-500/30">Dalam Proses</span>`;
-            return `<span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">Siap!</span>`;
-        }
-
-        function renderAdminCatalog() {
-            const catalog = getCatalog();
-            const availWrap = document.getElementById('service-availability-list');
-            availWrap.innerHTML = CATEGORIES.map(c => {
-                const on = catalog.services[c.name] !== false;
-                return `<button type="button" onclick="toggleServiceAvailability('${escapeAttr(c.name)}')" class="p-2.5 rounded-xl border text-left text-xs font-semibold flex items-center justify-between ${on ? 'bg-emerald-500/10 border-emerald-400/30 text-emerald-200' : 'bg-rose-500/15 border-rose-400/30 text-rose-300'}">
-                    <span>${escapeAttr(c.name)}</span><span>${on ? 'Available' : 'Unavailable'}</span>
-                </button>`;
-            }).join('');
-
-            const prodWrap = document.getElementById('admin-products-list');
-            prodWrap.innerHTML = catalog.products.map(p => `
-                <div class="p-3 rounded-xl bg-black/30 border border-white/10 flex flex-wrap items-center gap-2">
-                    <span class="text-[10px] px-2 py-0.5 rounded bg-sky-500/15 text-sky-300">${escapeAttr(p.category)}</span>
-                    <input type="text" value="${escapeAttr(p.name)}" onchange="editProduct('${escapeAttr(p.id)}', 'name', this.value)" class="glass-input flex-1 min-w-[140px] rounded-lg px-2.5 py-1.5 text-xs text-white">
-                    <input type="number" step="0.01" value="${escapeAttr(p.price)}" onchange="editProduct('${escapeAttr(p.id)}', 'price', this.value)" class="glass-input w-24 rounded-lg px-2.5 py-1.5 text-xs text-white">
-                    <button type="button" onclick="toggleProductAvailability('${escapeAttr(p.id)}')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold ${p.available ? 'bg-emerald-500/15 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">${p.available ? 'Available' : 'Unavailable'}</button>
-                    <button type="button" onclick="deleteProduct('${escapeAttr(p.id)}')" class="px-2 py-1.5 rounded-lg text-[11px] bg-white/10 text-rose-300">Padam</button>
-                </div>`).join('');
-        }
-
-        function toggleServiceAvailability(name) {
-            const catalog = getCatalog();
-            catalog.services[name] = catalog.services[name] === false ? true : false;
-            saveCatalog(catalog);
-            showToast(`${name} dikemas kini.`, 'info');
-        }
-
-        function addProductItem() {
-            const category = document.getElementById('new-prod-cat').value;
-            const name = document.getElementById('new-prod-name').value.trim();
-            const price = parseFloat(document.getElementById('new-prod-price').value);
-            if (!name || isNaN(price) || price <= 0) return showToast('Isi nama & harga yang sah.', 'error');
-            const catalog = getCatalog();
-            catalog.products.unshift({ id: 'p_' + Date.now(), category, name, price: price.toFixed(2), available: true });
-            saveCatalog(catalog);
-            document.getElementById('new-prod-name').value = '';
-            document.getElementById('new-prod-price').value = '';
-            showToast('Produk ditambah.', 'success');
-        }
-
-        function editProduct(id, field, value) {
-            const catalog = getCatalog();
-            catalog.products = catalog.products.map(p => {
-                if (p.id !== id) return p;
-                if (field === 'price') return { ...p, price: (parseFloat(value) || 0).toFixed(2) };
-                return { ...p, [field]: value.trim() || p[field] };
-            });
-            saveCatalog(catalog);
-            showToast('Perubahan produk disimpan.', 'success');
-        }
-
-        function toggleProductAvailability(id) {
-            const catalog = getCatalog();
-            catalog.products = catalog.products.map(p => p.id === id ? { ...p, available: !p.available } : p);
-            saveCatalog(catalog);
-        }
-
-        function deleteProduct(id) {
-            const catalog = getCatalog();
-            catalog.products = catalog.products.filter(p => p.id !== id);
-            saveCatalog(catalog);
-            showToast('Produk dipadam.', 'info');
-        }
-
-        function exportCatalogJSON() {
-            const blob = new Blob([JSON.stringify(getCatalog(), null, 2)], { type: 'application/json' });
-            const a = document.createElement('a');
-            a.href = URL.createObjectURL(blob);
-            a.download = 'kedai-wapi-catalog.json';
-            a.click();
-        }
-
-        function importCatalogJSON(e) {
-            const file = e.target.files?.[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = () => {
-                try {
-                    const data = JSON.parse(reader.result);
-                    if (!data.services || !Array.isArray(data.products)) throw new Error();
-                    saveCatalog(data);
-                    showToast('Katalog diimport!', 'success');
-                } catch {
-                    showToast('Fail JSON tak sah.', 'error');
-                }
-            };
-            reader.readAsText(file);
-        }
-
-        function renderAdminOrders() {
-            const orders = getOrders();
-            const container = document.getElementById('orders-list');
-            document.getElementById('stat-waiting').textContent = orders.filter(o => o.status === 'Menunggu').length;
-            document.getElementById('stat-processing').textContent = orders.filter(o => o.status === 'Dalam Proses').length;
-            document.getElementById('stat-done').textContent = orders.filter(o => o.status === 'Siap!').length;
-
-            if (!orders.length) {
-                container.innerHTML = `<div class="glass-card rounded-2xl p-6 text-center text-xs text-slate-400">Belum ada order masuk dalam browser ni.</div>`;
-                return;
-            }
-            container.innerHTML = orders.map(order => `
-                <div class="glass-card rounded-2xl p-4 space-y-3">
-                    <div class="flex items-start justify-between gap-2">
-                        <div>
-                            <div class="text-sm font-bold text-white">${escapeAttr(order.id)} • ${escapeAttr(order.category)}</div>
-                            <div class="text-xs text-slate-300">${escapeAttr(order.item)} — <span class="text-sky-400 font-semibold">RM ${escapeAttr(order.price)}</span></div>
-                            <div class="text-[11px] text-slate-400 mt-0.5">${escapeAttr(order.details)}</div>
-                        </div>
-                        ${getStatusBadgeHTML(order.status)}
-                    </div>
-                    <div class="text-[11px] text-slate-400 flex flex-wrap justify-between gap-2 border-t border-white/10 pt-2">
-                        <span>${escapeAttr(order.customerName)} (${escapeAttr(order.customerWA)})</span>
-                        <span>${escapeAttr(order.payment)} • ${escapeAttr(order.timestamp)}</span>
-                    </div>
-                    <div class="flex flex-wrap gap-2">
-                        <button type="button" onclick="updateOrderStatus('${escapeAttr(order.id)}', 'Menunggu')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">Menunggu</button>
-                        <button type="button" onclick="updateOrderStatus('${escapeAttr(order.id)}', 'Dalam Proses')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-sky-500/15 text-sky-300 border border-sky-500/30">Dalam Proses</button>
-                        <button type="button" onclick="updateOrderStatus('${escapeAttr(order.id)}', 'Siap!')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Siap!</button>
-                        <button type="button" onclick="deleteOrder('${escapeAttr(order.id)}')" class="ml-auto px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/30">Padam</button>
-                    </div>
-                </div>`).join('');
-        }
-
-        function updateOrderStatus(orderId, status) {
-            saveOrders(getOrders().map(o => o.id === orderId ? { ...o, status } : o));
-            renderAdminOrders();
-            showToast(`Status ${orderId} ditukar ke "${status}".`, 'success');
-        }
-
-        function deleteOrder(orderId) {
-            saveOrders(getOrders().filter(o => o.id !== orderId));
-            renderAdminOrders();
-            showToast(`Order ${orderId} dipadam.`, 'info');
-        }
-
-        function clearCompletedOrders() {
-            saveOrders(getOrders().filter(o => o.status !== 'Siap!'));
-            renderAdminOrders();
-            showToast('Order yang dah siap dibersihkan.', 'info');
-        }
-    </script>
-</body>
-</html>
+            const waUrl = `https://wa.me/${getSellerWA()}?text=${encodeUR
