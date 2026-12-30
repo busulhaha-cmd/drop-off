@@ -60,7 +60,7 @@
 
         <!-- Header -->
         <header class="glass-card rounded-2xl p-3 sm:p-4 mb-6 flex items-center justify-between gap-3 sticky top-3 z-40">
-            <div class="flex items-center gap-2.5">
+            <div id="brand-trigger" onclick="handleBrandTap()" class="flex items-center gap-2.5 cursor-pointer select-none" title="Tap 5x untuk buka akses Admin">
                 <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-400 to-blue-600 flex items-center justify-center shadow-lg shadow-sky-500/25 shrink-0">
                     <i data-lucide="gamepad-2" class="w-5 h-5 text-white"></i>
                 </div>
@@ -72,8 +72,8 @@
                 </div>
             </div>
 
-            <!-- Toggle View Button (hidden by default so customers don't see it; open via #admin or ?admin=1) -->
-            <button id="toggle-view-btn" onclick="toggleView()"
+            <!-- Toggle View Button -->
+            <button id="toggle-view-btn" type="button" onclick="toggleView()"
                 class="hidden items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200 transition-all active:scale-95 shrink-0">
                 <i id="toggle-view-icon" data-lucide="shield-check" class="w-4 h-4 text-sky-400"></i>
                 <span id="toggle-view-text">Admin Panel</span>
@@ -93,7 +93,7 @@
                 <div class="flex gap-2">
                     <input type="text" id="track-input" placeholder="Masukkan Order ID (cth: #WP-1042)"
                         class="glass-input w-full rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 uppercase">
-                    <button onclick="trackOrder()"
+                    <button type="button" onclick="trackOrder()"
                         class="px-4 py-2.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/30 text-sky-300 text-sm font-semibold transition-all active:scale-95 shrink-0">
                         Check
                     </button>
@@ -211,12 +211,12 @@
                         <i data-lucide="settings" class="w-4 h-4 text-sky-400"></i>
                         <h2 class="text-sm font-bold text-white">Tetapan WhatsApp Seller</h2>
                     </div>
-                    <button onclick="lockAdmin()" class="text-xs font-semibold text-slate-300 hover:text-white underline">Kunci Admin</button>
+                    <button type="button" onclick="lockAdmin()" class="text-xs font-semibold text-slate-300 hover:text-white underline">Kunci Admin</button>
                 </div>
                 <div class="flex gap-2">
                     <input type="tel" id="seller-wa-input" placeholder="Cth: 60123456789"
                         class="glass-input w-full rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500">
-                    <button onclick="saveSellerWA()"
+                    <button type="button" onclick="saveSellerWA()"
                         class="px-4 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-white text-sm font-semibold transition-all active:scale-95 shrink-0">
                         Simpan
                     </button>
@@ -231,7 +231,7 @@
                         <h2 class="text-sm font-bold text-white">Edit Harga, Produk & Status Unavailable</h2>
                     </div>
                     <div class="flex gap-2">
-                        <button onclick="exportCatalogJSON()" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white/10 text-slate-200">Export JSON</button>
+                        <button type="button" onclick="exportCatalogJSON()" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white/10 text-slate-200">Export JSON</button>
                         <label class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white/10 text-slate-200 cursor-pointer">
                             Import JSON <input type="file" accept=".json" onchange="importCatalogJSON(event)" class="hidden">
                         </label>
@@ -251,7 +251,7 @@
                     </select>
                     <input id="new-prod-name" type="text" placeholder="Nama pakej / produk" class="glass-input sm:col-span-1 rounded-xl px-3 py-2 text-xs text-white">
                     <input id="new-prod-price" type="number" step="0.01" min="0.5" placeholder="Harga RM" class="glass-input rounded-xl px-3 py-2 text-xs text-white">
-                    <button onclick="addProductItem()" class="rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/30 text-emerald-200 text-xs font-semibold py-2">+ Tambah</button>
+                    <button type="button" onclick="addProductItem()" class="rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/30 text-emerald-200 text-xs font-semibold py-2">+ Tambah</button>
                 </div>
 
                 <!-- Products List -->
@@ -277,7 +277,7 @@
             <!-- Orders List -->
             <div class="flex items-center justify-between px-1">
                 <h2 class="text-base font-bold text-white">Senarai Order Masuk</h2>
-                <button onclick="clearCompletedOrders()" class="text-xs font-semibold text-rose-400 hover:text-rose-300 flex items-center gap-1">
+                <button type="button" onclick="clearCompletedOrders()" class="text-xs font-semibold text-rose-400 hover:text-rose-300 flex items-center gap-1">
                     <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                     <span>Clear Yang Siap</span>
                 </button>
@@ -318,9 +318,24 @@
         let currentCategory = 'Diamond MLBB';
         let isAdminView = false;
         let isAdminUnlocked = false;
+        let brandTapCount = 0;
+        let brandTapTimer = null;
+
+        function cloneDefaultCatalog() {
+            return JSON.parse(JSON.stringify(DEFAULT_CATALOG));
+        }
+
+        function escapeAttr(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&')
+                .replace(/"/g, '"')
+                .replace(/'/g, ''')
+                .replace(/</g, '<')
+                .replace(/>/g, '>');
+        }
 
         window.addEventListener('DOMContentLoaded', () => {
-            lucide.createIcons();
+            if (window.lucide) lucide.createIcons();
             checkAdminShortcut();
             renderCategoryButtons();
             renderDynamicFields(currentCategory);
@@ -331,13 +346,29 @@
             renderAdminCatalog();
         });
 
+        window.addEventListener('hashchange', checkAdminShortcut);
+
         function checkAdminShortcut() {
-            const hashAdmin = window.location.hash === '#admin';
+            const hash = (window.location.hash || '').toLowerCase();
             const queryAdmin = new URLSearchParams(window.location.search).get('admin') === '1';
             const btn = document.getElementById('toggle-view-btn');
-            if (hashAdmin || queryAdmin || isAdminUnlocked) {
+            if (!btn) return;
+            if (hash.includes('admin') || queryAdmin || isAdminUnlocked) {
                 btn.classList.remove('hidden');
                 btn.classList.add('flex');
+            }
+        }
+
+        function handleBrandTap() {
+            brandTapCount += 1;
+            clearTimeout(brandTapTimer);
+            brandTapTimer = setTimeout(() => { brandTapCount = 0; }, 2000);
+            if (brandTapCount >= 5) {
+                brandTapCount = 0;
+                const btn = document.getElementById('toggle-view-btn');
+                btn.classList.remove('hidden');
+                btn.classList.add('flex');
+                toggleView();
             }
         }
 
@@ -362,10 +393,10 @@
         function getCatalog() {
             try {
                 const parsed = JSON.parse(localStorage.getItem(CATALOG_KEY));
-                if (!parsed || !parsed.services || !Array.isArray(parsed.products)) return structuredClone(DEFAULT_CATALOG);
+                if (!parsed || !parsed.services || !Array.isArray(parsed.products)) return cloneDefaultCatalog();
                 return parsed;
             } catch {
-                return structuredClone(DEFAULT_CATALOG);
+                return cloneDefaultCatalog();
             }
         }
 
@@ -444,7 +475,7 @@
                 toggleText.textContent = 'Admin Panel';
                 toggleIcon.setAttribute('data-lucide', 'shield-check');
             }
-            lucide.createIcons();
+            if (window.lucide) lucide.createIcons();
         }
 
         function lockAdmin() {
@@ -454,7 +485,7 @@
             document.getElementById('customer-view').classList.remove('hidden');
             document.getElementById('toggle-view-text').textContent = 'Admin Panel';
             document.getElementById('toggle-view-icon').setAttribute('data-lucide', 'shield-check');
-            lucide.createIcons();
+            if (window.lucide) lucide.createIcons();
             showToast('Admin Panel dikunci.', 'info');
         }
 
@@ -503,7 +534,7 @@
             const select = document.getElementById('preset-select');
             const items = getCatalog().products.filter(p => p.category === currentCategory);
             select.innerHTML = `<option value="">-- Pilih pakej siap (atau isi manual) --</option>` +
-                items.map(p => `<option value="${p.id}" ${!p.available ? 'disabled' : ''}>${p.name} — RM ${Number(p.price).toFixed(2)}${!p.available ? ' (Unavailable)' : ''}</option>`).join('');
+                items.map(p => `<option value="${escapeAttr(p.id)}" ${!p.available ? 'disabled' : ''}>${escapeAttr(p.name)} — RM ${Number(p.price).toFixed(2)}${!p.available ? ' (Unavailable)' : ''}</option>`).join('');
         }
 
         function applyPresetSelection() {
@@ -599,15 +630,15 @@
             const order = getOrders().find(o => o.id.toUpperCase() === id);
             box.classList.remove('hidden');
             if (!order) {
-                box.innerHTML = `<p class="text-rose-400 text-xs">Order ID <strong>${id}</strong> tak jumpa.</p>`;
+                box.innerHTML = `<p class="text-rose-400 text-xs">Order ID <strong>${escapeAttr(id)}</strong> tak jumpa.</p>`;
                 return;
             }
             box.innerHTML = `
                 <div class="flex items-start justify-between gap-2 mb-2">
-                    <div><div class="font-bold text-white text-sm">${order.id} • ${order.category}</div><div class="text-xs text-slate-400">${order.item} (RM ${order.price})</div></div>
+                    <div><div class="font-bold text-white text-sm">${escapeAttr(order.id)} • ${escapeAttr(order.category)}</div><div class="text-xs text-slate-400">${escapeAttr(order.item)} (RM ${escapeAttr(order.price)})</div></div>
                     ${getStatusBadgeHTML(order.status)}
                 </div>
-                <div class="text-[11px] text-slate-400 border-t border-white/10 pt-2 flex justify-between"><span>${order.details}</span><span>${order.timestamp}</span></div>`;
+                <div class="text-[11px] text-slate-400 border-t border-white/10 pt-2 flex justify-between"><span>${escapeAttr(order.details)}</span><span>${escapeAttr(order.timestamp)}</span></div>`;
         }
 
         function getStatusBadgeHTML(status) {
@@ -621,19 +652,19 @@
             const availWrap = document.getElementById('service-availability-list');
             availWrap.innerHTML = CATEGORIES.map(c => {
                 const on = catalog.services[c.name] !== false;
-                return `<button onclick="toggleServiceAvailability('${c.name}')" class="p-2.5 rounded-xl border text-left text-xs font-semibold flex items-center justify-between ${on ? 'bg-emerald-500/10 border-emerald-400/30 text-emerald-200' : 'bg-rose-500/15 border-rose-400/30 text-rose-300'}">
-                    <span>${c.name}</span><span>${on ? 'Available' : 'Unavailable'}</span>
+                return `<button type="button" onclick="toggleServiceAvailability('${escapeAttr(c.name)}')" class="p-2.5 rounded-xl border text-left text-xs font-semibold flex items-center justify-between ${on ? 'bg-emerald-500/10 border-emerald-400/30 text-emerald-200' : 'bg-rose-500/15 border-rose-400/30 text-rose-300'}">
+                    <span>${escapeAttr(c.name)}</span><span>${on ? 'Available' : 'Unavailable'}</span>
                 </button>`;
             }).join('');
 
             const prodWrap = document.getElementById('admin-products-list');
             prodWrap.innerHTML = catalog.products.map(p => `
                 <div class="p-3 rounded-xl bg-black/30 border border-white/10 flex flex-wrap items-center gap-2">
-                    <span class="text-[10px] px-2 py-0.5 rounded bg-sky-500/15 text-sky-300">${p.category}</span>
-                    <input type="text" value="${p.name}" onchange="editProduct('${p.id}', 'name', this.value)" class="glass-input flex-1 min-w-[140px] rounded-lg px-2.5 py-1.5 text-xs text-white">
-                    <input type="number" step="0.01" value="${p.price}" onchange="editProduct('${p.id}', 'price', this.value)" class="glass-input w-24 rounded-lg px-2.5 py-1.5 text-xs text-white">
-                    <button onclick="toggleProductAvailability('${p.id}')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold ${p.available ? 'bg-emerald-500/15 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">${p.available ? 'Available' : 'Unavailable'}</button>
-                    <button onclick="deleteProduct('${p.id}')" class="px-2 py-1.5 rounded-lg text-[11px] bg-white/10 text-rose-300">Padam</button>
+                    <span class="text-[10px] px-2 py-0.5 rounded bg-sky-500/15 text-sky-300">${escapeAttr(p.category)}</span>
+                    <input type="text" value="${escapeAttr(p.name)}" onchange="editProduct('${escapeAttr(p.id)}', 'name', this.value)" class="glass-input flex-1 min-w-[140px] rounded-lg px-2.5 py-1.5 text-xs text-white">
+                    <input type="number" step="0.01" value="${escapeAttr(p.price)}" onchange="editProduct('${escapeAttr(p.id)}', 'price', this.value)" class="glass-input w-24 rounded-lg px-2.5 py-1.5 text-xs text-white">
+                    <button type="button" onclick="toggleProductAvailability('${escapeAttr(p.id)}')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold ${p.available ? 'bg-emerald-500/15 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">${p.available ? 'Available' : 'Unavailable'}</button>
+                    <button type="button" onclick="deleteProduct('${escapeAttr(p.id)}')" class="px-2 py-1.5 rounded-lg text-[11px] bg-white/10 text-rose-300">Padam</button>
                 </div>`).join('');
         }
 
@@ -721,21 +752,21 @@
                 <div class="glass-card rounded-2xl p-4 space-y-3">
                     <div class="flex items-start justify-between gap-2">
                         <div>
-                            <div class="text-sm font-bold text-white">${order.id} • ${order.category}</div>
-                            <div class="text-xs text-slate-300">${order.item} — <span class="text-sky-400 font-semibold">RM ${order.price}</span></div>
-                            <div class="text-[11px] text-slate-400 mt-0.5">${order.details}</div>
+                            <div class="text-sm font-bold text-white">${escapeAttr(order.id)} • ${escapeAttr(order.category)}</div>
+                            <div class="text-xs text-slate-300">${escapeAttr(order.item)} — <span class="text-sky-400 font-semibold">RM ${escapeAttr(order.price)}</span></div>
+                            <div class="text-[11px] text-slate-400 mt-0.5">${escapeAttr(order.details)}</div>
                         </div>
                         ${getStatusBadgeHTML(order.status)}
                     </div>
                     <div class="text-[11px] text-slate-400 flex flex-wrap justify-between gap-2 border-t border-white/10 pt-2">
-                        <span>${order.customerName} (${order.customerWA})</span>
-                        <span>${order.payment} • ${order.timestamp}</span>
+                        <span>${escapeAttr(order.customerName)} (${escapeAttr(order.customerWA)})</span>
+                        <span>${escapeAttr(order.payment)} • ${escapeAttr(order.timestamp)}</span>
                     </div>
                     <div class="flex flex-wrap gap-2">
-                        <button onclick="updateOrderStatus('${order.id}', 'Menunggu')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">Menunggu</button>
-                        <button onclick="updateOrderStatus('${order.id}', 'Dalam Proses')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-sky-500/15 text-sky-300 border border-sky-500/30">Dalam Proses</button>
-                        <button onclick="updateOrderStatus('${order.id}', 'Siap!')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Siap!</button>
-                        <button onclick="deleteOrder('${order.id}')" class="ml-auto px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/30">Padam</button>
+                        <button type="button" onclick="updateOrderStatus('${escapeAttr(order.id)}', 'Menunggu')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">Menunggu</button>
+                        <button type="button" onclick="updateOrderStatus('${escapeAttr(order.id)}', 'Dalam Proses')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-sky-500/15 text-sky-300 border border-sky-500/30">Dalam Proses</button>
+                        <button type="button" onclick="updateOrderStatus('${escapeAttr(order.id)}', 'Siap!')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Siap!</button>
+                        <button type="button" onclick="deleteOrder('${escapeAttr(order.id)}')" class="ml-auto px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/30">Padam</button>
                     </div>
                 </div>`).join('');
         }
