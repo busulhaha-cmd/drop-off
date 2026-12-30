@@ -4,43 +4,29 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>kedai.wapi — Drop-off Order & Tracker</title>
-    <!-- Tailwind CSS via CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Font: Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <!-- Lucide Icons via CDN -->
     <script src="https://unpkg.com/lucide@latest"></script>
     <script>
         tailwind.config = {
             darkMode: 'class',
             theme: {
                 extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                    },
-                    colors: {
-                        electric: {
-                            400: '#38bdf8',
-                            500: '#0ea5e9',
-                            600: '#0284c7',
-                        }
-                    }
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: { electric: { 400: '#38bdf8', 500: '#0ea5e9', 600: '#0284c7' } }
                 }
             }
         }
     </script>
     <style>
-        /* Custom dark blue-to-black gradient background */
         body {
             background: radial-gradient(circle at top center, #0a1224 0%, #05070c 60%, #030407 100%);
             min-height: 100vh;
             color: #f8fafc;
             -webkit-tap-highlight-color: transparent;
         }
-
-        /* Glassmorphism card styling */
         .glass-card {
             background: rgba(13, 21, 38, 0.65);
             backdrop-filter: blur(16px);
@@ -48,52 +34,31 @@
             border: 1px solid rgba(56, 189, 248, 0.14);
             box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
         }
-
         .glass-input {
             background: rgba(5, 7, 12, 0.6);
             border: 1px solid rgba(255, 255, 255, 0.1);
             transition: all 0.2s ease;
         }
-
         .glass-input:focus {
             border-color: #38bdf8;
             box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15);
             outline: none;
         }
-
-        /* Subtle electric glow */
-        .electric-glow {
-            box-shadow: 0 0 24px rgba(14, 165, 233, 0.28);
-        }
-
-        /* Hide scrollbar cleanly for mobile horizontal pills */
-        .no-scrollbar::-webkit-scrollbar {
-            display: none;
-        }
-        .no-scrollbar {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
-        }
-
-        /* Smooth fade-in animation */
+        .electric-glow { box-shadow: 0 0 24px rgba(14, 165, 233, 0.28); }
         @keyframes fadeIn {
             from { opacity: 0; transform: translateY(6px); }
             to { opacity: 1; transform: translateY(0); }
         }
-        .animate-fade-in {
-            animation: fadeIn 0.25s ease-out forwards;
-        }
+        .animate-fade-in { animation: fadeIn 0.25s ease-out forwards; }
     </style>
 </head>
 <body class="font-sans antialiased selection:bg-sky-500/30 selection:text-sky-200 pb-16">
 
-    <!-- Toast Notification Container (Replaces alert) -->
     <div id="toast-container" class="fixed top-4 right-4 left-4 sm:left-auto z-50 flex flex-col gap-2 pointer-events-none max-w-sm mx-auto sm:mx-0"></div>
 
-    <!-- Main Container -->
     <div class="w-full max-w-2xl mx-auto px-4 pt-5 sm:pt-8">
 
-        <!-- Header & View Toggle -->
+        <!-- Header -->
         <header class="glass-card rounded-2xl p-3 sm:p-4 mb-6 flex items-center justify-between gap-3 sticky top-3 z-40">
             <div class="flex items-center gap-2.5">
                 <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-400 to-blue-600 flex items-center justify-center shadow-lg shadow-sky-500/25 shrink-0">
@@ -107,9 +72,9 @@
                 </div>
             </div>
 
-            <!-- Toggle View Button -->
+            <!-- Toggle View Button (hidden by default so customers don't see it; open via #admin or ?admin=1) -->
             <button id="toggle-view-btn" onclick="toggleView()"
-                class="flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200 transition-all active:scale-95 shrink-0">
+                class="hidden items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200 transition-all active:scale-95 shrink-0">
                 <i id="toggle-view-icon" data-lucide="shield-check" class="w-4 h-4 text-sky-400"></i>
                 <span id="toggle-view-text">Admin Panel</span>
                 <span id="admin-badge-count" class="hidden ml-0.5 px-1.5 py-0.5 text-[10px] rounded-full bg-sky-500 text-white font-bold">0</span>
@@ -133,7 +98,6 @@
                         Check
                     </button>
                 </div>
-                <!-- Tracking Result Box -->
                 <div id="track-result" class="hidden mt-3 p-3.5 rounded-xl bg-black/40 border border-white/10 text-sm"></div>
             </section>
 
@@ -144,7 +108,7 @@
                         <span>Drop-off Order Baru</span>
                         <span class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/20">Online</span>
                     </h2>
-                    <p class="text-xs text-slate-400 mt-1">Isi detail kat bawah, tekan hantar & terus send resit ke WhatsApp seller. Senang & pantas!</p>
+                    <p class="text-xs text-slate-400 mt-1">Pilih servis & pakej, isi detail, tekan hantar & terus send resit ke WhatsApp seller.</p>
                 </div>
 
                 <form id="order-form" onsubmit="handleOrderSubmit(event)" class="space-y-5">
@@ -154,60 +118,42 @@
                         <label class="block text-xs font-semibold text-slate-300 mb-2">1. Pilih Servis</label>
                         <div class="grid grid-cols-2 gap-2.5" id="category-grid">
                             <button type="button" data-category="Diamond MLBB" onclick="selectCategory('Diamond MLBB')"
-                                class="cat-btn active flex items-center gap-2.5 p-3 rounded-xl border text-left transition-all active:scale-95 bg-sky-500/15 border-sky-400/60 text-white">
-                                <span class="text-lg">💎</span>
-                                <div>
-                                    <div class="text-xs font-bold leading-tight">Diamond MLBB</div>
-                                    <div class="text-[10px] text-sky-300/80">Via ID & Server</div>
-                                </div>
-                            </button>
+                                class="cat-btn flex items-center gap-2.5 p-3 rounded-xl border text-left transition-all active:scale-95"></button>
                             <button type="button" data-category="Robux" onclick="selectCategory('Robux')"
-                                class="cat-btn flex items-center gap-2.5 p-3 rounded-xl border text-left transition-all active:scale-95 bg-white/[0.03] border-white/10 text-slate-300 hover:bg-white/[0.07]">
-                                <span class="text-lg">🪙</span>
-                                <div>
-                                    <div class="text-xs font-bold leading-tight">Robux</div>
-                                    <div class="text-[10px] text-slate-400">Via Username</div>
-                                </div>
-                            </button>
+                                class="cat-btn flex items-center gap-2.5 p-3 rounded-xl border text-left transition-all active:scale-95"></button>
                             <button type="button" data-category="Beli Akaun" onclick="selectCategory('Beli Akaun')"
-                                class="cat-btn flex items-center gap-2.5 p-3 rounded-xl border text-left transition-all active:scale-95 bg-white/[0.03] border-white/10 text-slate-300 hover:bg-white/[0.07]">
-                                <span class="text-lg">🎮</span>
-                                <div>
-                                    <div class="text-xs font-bold leading-tight">Beli Akaun</div>
-                                    <div class="text-[10px] text-slate-400">Ready Stock</div>
-                                </div>
-                            </button>
+                                class="cat-btn flex items-center gap-2.5 p-3 rounded-xl border text-left transition-all active:scale-95"></button>
                             <button type="button" data-category="Jasa Cari Akaun" onclick="selectCategory('Jasa Cari Akaun')"
-                                class="cat-btn flex items-center gap-2.5 p-3 rounded-xl border text-left transition-all active:scale-95 bg-white/[0.03] border-white/10 text-slate-300 hover:bg-white/[0.07]">
-                                <span class="text-lg">🕵️</span>
-                                <div>
-                                    <div class="text-xs font-bold leading-tight">Jasa Cari Akaun</div>
-                                    <div class="text-[10px] text-slate-400">Ikut Bajet & Spec</div>
-                                </div>
-                            </button>
+                                class="cat-btn flex items-center gap-2.5 p-3 rounded-xl border text-left transition-all active:scale-95"></button>
                         </div>
+                        <p id="category-status-note" class="hidden mt-2 text-xs text-rose-400 font-semibold"></p>
                     </div>
 
-                    <!-- 2. Dynamic Details Input based on category -->
-                    <div id="dynamic-fields-container" class="p-4 rounded-xl bg-black/30 border border-white/5 space-y-3">
-                        <!-- Injected dynamically via JS -->
-                    </div>
+                    <!-- 2. Dynamic Details Input -->
+                    <div id="dynamic-fields-container" class="p-4 rounded-xl bg-black/30 border border-white/5 space-y-3"></div>
 
-                    <!-- 3. Package / Item & Price -->
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                        <div class="sm:col-span-2">
-                            <label for="item-desc" class="block text-xs font-semibold text-slate-300 mb-1.5">Pakej / Nama Item</label>
-                            <input type="text" id="item-desc" required placeholder="Cth: 257 Diamond MLBB / WDP"
-                                class="glass-input w-full rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500">
-                        </div>
+                    <!-- 3. Package Preset + Item & Price -->
+                    <div class="space-y-3">
                         <div>
-                            <label for="item-price" class="block text-xs font-semibold text-slate-300 mb-1.5">Harga (RM)</label>
-                            <input type="number" id="item-price" step="0.01" min="1" required placeholder="15.00"
-                                class="glass-input w-full rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500">
+                            <label for="preset-select" class="block text-xs font-semibold text-slate-300 mb-1.5">Pilih Pakej (Optional)</label>
+                            <select id="preset-select" onchange="applyPresetSelection()"
+                                class="glass-input w-full rounded-xl px-3.5 py-2.5 text-sm text-white"></select>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div class="sm:col-span-2">
+                                <label for="item-desc" class="block text-xs font-semibold text-slate-300 mb-1.5">Pakej / Nama Item</label>
+                                <input type="text" id="item-desc" required placeholder="Cth: 257 Diamond MLBB / WDP"
+                                    class="glass-input w-full rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500">
+                            </div>
+                            <div>
+                                <label for="item-price" class="block text-xs font-semibold text-slate-300 mb-1.5">Harga (RM)</label>
+                                <input type="number" id="item-price" step="0.01" min="1" required placeholder="15.00"
+                                    class="glass-input w-full rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500">
+                            </div>
                         </div>
                     </div>
 
-                    <!-- 4. Customer Name & WhatsApp Number -->
+                    <!-- 4. Customer Name & WhatsApp -->
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
                             <label for="cust-name" class="block text-xs font-semibold text-slate-300 mb-1.5">Nama Anda</label>
@@ -221,7 +167,7 @@
                         </div>
                     </div>
 
-                    <!-- 5. Payment Method Selector -->
+                    <!-- 5. Payment Method -->
                     <div>
                         <label class="block text-xs font-semibold text-slate-300 mb-2">Cara Bayaran</label>
                         <div class="grid grid-cols-2 gap-2.5">
@@ -242,8 +188,7 @@
                         </div>
                     </div>
 
-                    <!-- Submit Button -->
-                    <button type="submit"
+                    <button id="submit-order-btn" type="submit"
                         class="w-full py-3.5 px-5 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white font-bold text-sm shadow-lg electric-glow transition-all active:scale-[0.98] flex items-center justify-center gap-2">
                         <i data-lucide="send" class="w-4 h-4"></i>
                         <span>Hantar Order ke WhatsApp</span>
@@ -251,7 +196,6 @@
                 </form>
             </section>
 
-            <!-- Footer Note -->
             <p class="text-center text-[11px] text-slate-500">
                 © 2026 kedai.wapi • Simpan Order ID anda untuk semak status live.
             </p>
@@ -260,14 +204,14 @@
         <!-- ==================== ADMIN PANEL VIEW ==================== -->
         <main id="admin-view" class="hidden space-y-6 animate-fade-in">
 
-            <!-- Seller WhatsApp Settings Card -->
+            <!-- Seller WhatsApp Settings -->
             <section class="glass-card rounded-2xl p-4 sm:p-5">
                 <div class="flex items-center justify-between mb-3">
                     <div class="flex items-center gap-2">
                         <i data-lucide="settings" class="w-4 h-4 text-sky-400"></i>
                         <h2 class="text-sm font-bold text-white">Tetapan WhatsApp Seller</h2>
                     </div>
-                    <span class="text-[10px] text-slate-400">Disimpan dalam browser</span>
+                    <button onclick="lockAdmin()" class="text-xs font-semibold text-slate-300 hover:text-white underline">Kunci Admin</button>
                 </div>
                 <div class="flex gap-2">
                     <input type="tel" id="seller-wa-input" placeholder="Cth: 60123456789"
@@ -277,9 +221,41 @@
                         Simpan
                     </button>
                 </div>
-                <p class="text-[11px] text-slate-400 mt-2">
-                    Nombor ini akan digunakan bila customer tekan "Hantar Order" dari form.
-                </p>
+            </section>
+
+            <!-- Catalog & Availability Manager -->
+            <section class="glass-card rounded-2xl p-4 sm:p-5 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="tags" class="w-4 h-4 text-sky-400"></i>
+                        <h2 class="text-sm font-bold text-white">Edit Harga, Produk & Status Unavailable</h2>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="exportCatalogJSON()" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white/10 text-slate-200">Export JSON</button>
+                        <label class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white/10 text-slate-200 cursor-pointer">
+                            Import JSON <input type="file" accept=".json" onchange="importCatalogJSON(event)" class="hidden">
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Service Availability Toggles -->
+                <div id="service-availability-list" class="grid grid-cols-2 gap-2"></div>
+
+                <!-- Add New Product / Package -->
+                <div class="grid grid-cols-1 sm:grid-cols-4 gap-2 pt-2 border-t border-white/10">
+                    <select id="new-prod-cat" class="glass-input rounded-xl px-3 py-2 text-xs text-white">
+                        <option value="Diamond MLBB">Diamond MLBB</option>
+                        <option value="Robux">Robux</option>
+                        <option value="Beli Akaun">Beli Akaun</option>
+                        <option value="Jasa Cari Akaun">Jasa Cari Akaun</option>
+                    </select>
+                    <input id="new-prod-name" type="text" placeholder="Nama pakej / produk" class="glass-input sm:col-span-1 rounded-xl px-3 py-2 text-xs text-white">
+                    <input id="new-prod-price" type="number" step="0.01" min="0.5" placeholder="Harga RM" class="glass-input rounded-xl px-3 py-2 text-xs text-white">
+                    <button onclick="addProductItem()" class="rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/30 text-emerald-200 text-xs font-semibold py-2">+ Tambah</button>
+                </div>
+
+                <!-- Products List -->
+                <div id="admin-products-list" class="space-y-2"></div>
             </section>
 
             <!-- Stats Overview -->
@@ -298,32 +274,489 @@
                 </div>
             </div>
 
-            <!-- Orders List Header -->
+            <!-- Orders List -->
             <div class="flex items-center justify-between px-1">
-                <h2 class="text-base font-bold text-white flex items-center gap-2">
-                    <span>Senarai Order Masuk</span>
-                </h2>
-                <button onclick="clearCompletedOrders()"
-                    class="text-xs font-semibold text-rose-400 hover:text-rose-300 flex items-center gap-1 transition-colors">
+                <h2 class="text-base font-bold text-white">Senarai Order Masuk</h2>
+                <button onclick="clearCompletedOrders()" class="text-xs font-semibold text-rose-400 hover:text-rose-300 flex items-center gap-1">
                     <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                     <span>Clear Yang Siap</span>
                 </button>
             </div>
-
-            <!-- Orders Container -->
-            <div id="orders-list" class="space-y-3">
-                <!-- Populated dynamically via JS -->
-            </div>
+            <div id="orders-list" class="space-y-3"></div>
         </main>
     </div>
 
     <script>
-        // --- STATE & STORAGE KEYS ---
         const ORDERS_KEY = 'kedai_wapi_orders';
         const SELLER_WA_KEY = 'kedai_wapi_seller_wa';
+        const CATALOG_KEY = 'kedai_wapi_catalog_v1';
         const ADMIN_PIN = '150310';
+
+        const CATEGORIES = [
+            { name: 'Diamond MLBB', icon: '💎', sub: 'Via ID & Server' },
+            { name: 'Robux', icon: '🪙', sub: 'Via Username' },
+            { name: 'Beli Akaun', icon: '🎮', sub: 'Ready Stock' },
+            { name: 'Jasa Cari Akaun', icon: '🕵️', sub: 'Ikut Bajet & Spec' }
+        ];
+
+        const DEFAULT_CATALOG = {
+            services: {
+                'Diamond MLBB': true,
+                'Robux': true,
+                'Beli Akaun': true,
+                'Jasa Cari Akaun': true
+            },
+            products: [
+                { id: 'p1', category: 'Diamond MLBB', name: 'Weekly Diamond Pass (WDP)', price: '8.50', available: true },
+                { id: 'p2', category: 'Diamond MLBB', name: '257 Diamond MLBB', price: '16.00', available: true },
+                { id: 'p3', category: 'Robux', name: '400 Robux', price: '22.00', available: true },
+                { id: 'p4', category: 'Beli Akaun', name: 'MLBB Ready Stock #A01', price: '85.00', available: true },
+                { id: 'p5', category: 'Jasa Cari Akaun', name: 'Cari Akaun Bajet Bawah RM150', price: '15.00', available: true }
+            ]
+        };
+
         let currentCategory = 'Diamond MLBB';
         let isAdminView = false;
         let isAdminUnlocked = false;
 
-        // ---
+        window.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            checkAdminShortcut();
+            renderCategoryButtons();
+            renderDynamicFields(currentCategory);
+            renderPresetDropdown();
+            loadSellerWA();
+            updateAdminBadge();
+            renderAdminOrders();
+            renderAdminCatalog();
+        });
+
+        function checkAdminShortcut() {
+            const hashAdmin = window.location.hash === '#admin';
+            const queryAdmin = new URLSearchParams(window.location.search).get('admin') === '1';
+            const btn = document.getElementById('toggle-view-btn');
+            if (hashAdmin || queryAdmin || isAdminUnlocked) {
+                btn.classList.remove('hidden');
+                btn.classList.add('flex');
+            }
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = {
+                success: 'bg-emerald-500/20 border-emerald-400/40 text-emerald-200',
+                error: 'bg-rose-500/20 border-rose-400/40 text-rose-200',
+                info: 'bg-sky-500/20 border-sky-400/40 text-sky-200'
+            };
+            toast.className = `pointer-events-auto glass-card px-4 py-3 rounded-xl border text-xs font-semibold shadow-xl animate-fade-in ${colors[type] || colors.info}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.25s ease';
+                setTimeout(() => toast.remove(), 250);
+            }, 3000);
+        }
+
+        function getCatalog() {
+            try {
+                const parsed = JSON.parse(localStorage.getItem(CATALOG_KEY));
+                if (!parsed || !parsed.services || !Array.isArray(parsed.products)) return structuredClone(DEFAULT_CATALOG);
+                return parsed;
+            } catch {
+                return structuredClone(DEFAULT_CATALOG);
+            }
+        }
+
+        function saveCatalog(catalog) {
+            localStorage.setItem(CATALOG_KEY, JSON.stringify(catalog));
+            renderCategoryButtons();
+            renderPresetDropdown();
+            renderAdminCatalog();
+        }
+
+        function getOrders() {
+            try { return JSON.parse(localStorage.getItem(ORDERS_KEY)) || []; }
+            catch { return []; }
+        }
+
+        function saveOrders(orders) {
+            localStorage.setItem(ORDERS_KEY, JSON.stringify(orders));
+            updateAdminBadge();
+        }
+
+        function getSellerWA() { return localStorage.getItem(SELLER_WA_KEY) || '60123456789'; }
+        function loadSellerWA() { document.getElementById('seller-wa-input').value = getSellerWA(); }
+
+        function saveSellerWA() {
+            let num = document.getElementById('seller-wa-input').value.trim().replace(/[^0-9]/g, '');
+            if (!num) return showToast('Masukkan nombor WhatsApp yang sah.', 'error');
+            if (num.startsWith('0')) num = '6' + num;
+            localStorage.setItem(SELLER_WA_KEY, num);
+            document.getElementById('seller-wa-input').value = num;
+            showToast('Nombor WhatsApp seller disimpan!', 'success');
+        }
+
+        function formatPhone(raw) {
+            let clean = raw.replace(/[^0-9]/g, '');
+            if (clean.startsWith('0')) clean = '6' + clean;
+            return clean;
+        }
+
+        function generateOrderId() { return `#WP-${Math.floor(1000 + Math.random() * 9000)}`; }
+
+        function updateAdminBadge() {
+            const activeCount = getOrders().filter(o => o.status !== 'Siap!').length;
+            const badge = document.getElementById('admin-badge-count');
+            badge.textContent = activeCount;
+            badge.classList.toggle('hidden', activeCount === 0);
+        }
+
+        function toggleView() {
+            const custView = document.getElementById('customer-view');
+            const adminView = document.getElementById('admin-view');
+            const toggleText = document.getElementById('toggle-view-text');
+            const toggleIcon = document.getElementById('toggle-view-icon');
+
+            if (!isAdminView) {
+                if (!isAdminUnlocked) {
+                    const entered = prompt('Masukkan PIN Admin kedai.wapi:');
+                    if (entered === null) return;
+                    if (entered.trim() !== ADMIN_PIN) {
+                        showToast('PIN Admin salah!', 'error');
+                        return;
+                    }
+                    isAdminUnlocked = true;
+                    showToast('Admin Panel dibuka.', 'success');
+                }
+                isAdminView = true;
+                custView.classList.add('hidden');
+                adminView.classList.remove('hidden');
+                toggleText.textContent = 'Customer View';
+                toggleIcon.setAttribute('data-lucide', 'shopping-bag');
+                renderAdminOrders();
+                renderAdminCatalog();
+            } else {
+                isAdminView = false;
+                adminView.classList.add('hidden');
+                custView.classList.remove('hidden');
+                toggleText.textContent = 'Admin Panel';
+                toggleIcon.setAttribute('data-lucide', 'shield-check');
+            }
+            lucide.createIcons();
+        }
+
+        function lockAdmin() {
+            isAdminUnlocked = false;
+            isAdminView = false;
+            document.getElementById('admin-view').classList.add('hidden');
+            document.getElementById('customer-view').classList.remove('hidden');
+            document.getElementById('toggle-view-text').textContent = 'Admin Panel';
+            document.getElementById('toggle-view-icon').setAttribute('data-lucide', 'shield-check');
+            lucide.createIcons();
+            showToast('Admin Panel dikunci.', 'info');
+        }
+
+        function renderCategoryButtons() {
+            const catalog = getCatalog();
+            const submitBtn = document.getElementById('submit-order-btn');
+            const note = document.getElementById('category-status-note');
+
+            document.querySelectorAll('.cat-btn').forEach(btn => {
+                const name = btn.dataset.category;
+                const meta = CATEGORIES.find(c => c.name === name);
+                const enabled = catalog.services[name] !== false;
+                const isActive = currentCategory === name;
+
+                btn.className = `cat-btn flex items-center gap-2.5 p-3 rounded-xl border text-left transition-all active:scale-95 ${
+                    isActive
+                        ? 'bg-sky-500/15 border-sky-400/60 text-white'
+                        : 'bg-white/[0.03] border-white/10 text-slate-300 hover:bg-white/[0.07]'
+                } ${!enabled ? 'opacity-60' : ''}`;
+
+                btn.innerHTML = `
+                    <span class="text-lg">${meta.icon}</span>
+                    <div>
+                        <div class="text-xs font-bold leading-tight">${meta.name}</div>
+                        <div class="text-[10px] ${enabled ? 'text-sky-300/80' : 'text-rose-400 font-semibold'}">${enabled ? meta.sub : 'Unavailable'}</div>
+                    </div>
+                `;
+            });
+
+            const currentEnabled = catalog.services[currentCategory] !== false;
+            submitBtn.disabled = !currentEnabled;
+            submitBtn.classList.toggle('opacity-50', !currentEnabled);
+            submitBtn.classList.toggle('cursor-not-allowed', !currentEnabled);
+            note.textContent = currentEnabled ? '' : `${currentCategory} buat masa ini Unavailable.`;
+            note.classList.toggle('hidden', currentEnabled);
+        }
+
+        function selectCategory(category) {
+            currentCategory = category;
+            renderCategoryButtons();
+            renderDynamicFields(category);
+            renderPresetDropdown();
+        }
+
+        function renderPresetDropdown() {
+            const select = document.getElementById('preset-select');
+            const items = getCatalog().products.filter(p => p.category === currentCategory);
+            select.innerHTML = `<option value="">-- Pilih pakej siap (atau isi manual) --</option>` +
+                items.map(p => `<option value="${p.id}" ${!p.available ? 'disabled' : ''}>${p.name} — RM ${Number(p.price).toFixed(2)}${!p.available ? ' (Unavailable)' : ''}</option>`).join('');
+        }
+
+        function applyPresetSelection() {
+            const id = document.getElementById('preset-select').value;
+            if (!id) return;
+            const item = getCatalog().products.find(p => p.id === id);
+            if (!item || !item.available) return;
+            document.getElementById('item-desc').value = item.name;
+            document.getElementById('item-price').value = Number(item.price).toFixed(2);
+        }
+
+        function renderDynamicFields(category) {
+            const container = document.getElementById('dynamic-fields-container');
+            if (category === 'Diamond MLBB') {
+                container.innerHTML = `
+                    <div class="grid grid-cols-3 gap-2.5">
+                        <div class="col-span-2">
+                            <label class="block text-[11px] font-semibold text-sky-300 mb-1">User ID MLBB</label>
+                            <input type="text" id="dyn-field-1" required placeholder="Cth: 123456789" class="glass-input w-full rounded-xl px-3 py-2 text-sm text-white">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-sky-300 mb-1">Server ID</label>
+                            <input type="text" id="dyn-field-2" required placeholder="Cth: 2024" class="glass-input w-full rounded-xl px-3 py-2 text-sm text-white">
+                        </div>
+                    </div>`;
+            } else if (category === 'Robux') {
+                container.innerHTML = `<label class="block text-[11px] font-semibold text-sky-300 mb-1">Username Roblox</label><input type="text" id="dyn-field-1" required placeholder="Cth: wapi_gamer99" class="glass-input w-full rounded-xl px-3 py-2 text-sm text-white">`;
+            } else if (category === 'Beli Akaun') {
+                container.innerHTML = `<label class="block text-[11px] font-semibold text-sky-300 mb-1">Kod Akaun / Nama Game</label><input type="text" id="dyn-field-1" required placeholder="Cth: MLBB #A04" class="glass-input w-full rounded-xl px-3 py-2 text-sm text-white">`;
+            } else {
+                container.innerHTML = `
+                    <div class="space-y-2.5">
+                        <div><label class="block text-[11px] font-semibold text-sky-300 mb-1">Game & Bajet (RM)</label><input type="text" id="dyn-field-1" required placeholder="Cth: MLBB, bajet bawah RM150" class="glass-input w-full rounded-xl px-3 py-2 text-sm text-white"></div>
+                        <div><label class="block text-[11px] font-semibold text-sky-300 mb-1">Spec / Skin Idaman</label><input type="text" id="dyn-field-2" placeholder="Cth: Skin Gusion Collector" class="glass-input w-full rounded-xl px-3 py-2 text-sm text-white"></div>
+                    </div>`;
+            }
+        }
+
+        function handleOrderSubmit(e) {
+            e.preventDefault();
+            const catalog = getCatalog();
+            if (catalog.services[currentCategory] === false) {
+                return showToast(`${currentCategory} buat masa ini Unavailable.`, 'error');
+            }
+            const f1 = document.getElementById('dyn-field-1')?.value.trim() || '';
+            const f2 = document.getElementById('dyn-field-2')?.value.trim() || '';
+            let details = f1;
+            if (currentCategory === 'Diamond MLBB') details = `ID: ${f1} (${f2})`;
+            if (currentCategory === 'Jasa Cari Akaun' && f2) details = `${f1} | Spec: ${f2}`;
+
+            const itemDesc = document.getElementById('item-desc').value.trim();
+            const price = parseFloat(document.getElementById('item-price').value).toFixed(2);
+            const custName = document.getElementById('cust-name').value.trim();
+            const custWA = formatPhone(document.getElementById('cust-wa').value.trim());
+            const payment = document.querySelector('input[name="payment"]:checked').value;
+            const orderId = generateOrderId();
+
+            const newOrder = {
+                id: orderId, category: currentCategory, details, item: itemDesc, price,
+                customerName: custName, customerWA: custWA, payment, status: 'Menunggu',
+                timestamp: new Date().toLocaleString('ms-MY', { dateStyle: 'short', timeStyle: 'short' })
+            };
+
+            const orders = getOrders();
+            orders.unshift(newOrder);
+            saveOrders(orders);
+
+            const waMessage =
+`Halo *kedai.wapi*! Saya nak drop-off order baru 👇
+🧾 *Order ID:* ${orderId}
+📦 *Servis:* ${currentCategory}
+🎯 *Detail:* ${details}
+🛒 *Item:* ${itemDesc}
+💰 *Harga:* RM ${price}
+💳 *Bayaran:* ${payment}
+👤 *Nama:* ${custName}
+📱 *No. WA:* ${custWA}`;
+
+            const waUrl = `https://wa.me/${getSellerWA()}?text=${encodeURIComponent(waMessage)}`;
+            showToast(`Order ${orderId} disimpan! Membuka WhatsApp...`, 'success');
+            document.getElementById('track-input').value = orderId;
+            trackOrder();
+            document.getElementById('order-form').reset();
+            selectCategory(currentCategory);
+            setTimeout(() => window.open(waUrl, '_blank'), 400);
+        }
+
+        function trackOrder() {
+            const raw = document.getElementById('track-input').value.trim().toUpperCase();
+            const box = document.getElementById('track-result');
+            if (!raw) return showToast('Masukkan Order ID dulu ya.', 'error');
+            const id = raw.startsWith('#') ? raw : '#' + raw;
+            const order = getOrders().find(o => o.id.toUpperCase() === id);
+            box.classList.remove('hidden');
+            if (!order) {
+                box.innerHTML = `<p class="text-rose-400 text-xs">Order ID <strong>${id}</strong> tak jumpa.</p>`;
+                return;
+            }
+            box.innerHTML = `
+                <div class="flex items-start justify-between gap-2 mb-2">
+                    <div><div class="font-bold text-white text-sm">${order.id} • ${order.category}</div><div class="text-xs text-slate-400">${order.item} (RM ${order.price})</div></div>
+                    ${getStatusBadgeHTML(order.status)}
+                </div>
+                <div class="text-[11px] text-slate-400 border-t border-white/10 pt-2 flex justify-between"><span>${order.details}</span><span>${order.timestamp}</span></div>`;
+        }
+
+        function getStatusBadgeHTML(status) {
+            if (status === 'Menunggu') return `<span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-400 border border-amber-500/30">Menunggu</span>`;
+            if (status === 'Dalam Proses') return `<span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-sky-500/15 text-sky-400 border border-sky-500/30">Dalam Proses</span>`;
+            return `<span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">Siap!</span>`;
+        }
+
+        function renderAdminCatalog() {
+            const catalog = getCatalog();
+            const availWrap = document.getElementById('service-availability-list');
+            availWrap.innerHTML = CATEGORIES.map(c => {
+                const on = catalog.services[c.name] !== false;
+                return `<button onclick="toggleServiceAvailability('${c.name}')" class="p-2.5 rounded-xl border text-left text-xs font-semibold flex items-center justify-between ${on ? 'bg-emerald-500/10 border-emerald-400/30 text-emerald-200' : 'bg-rose-500/15 border-rose-400/30 text-rose-300'}">
+                    <span>${c.name}</span><span>${on ? 'Available' : 'Unavailable'}</span>
+                </button>`;
+            }).join('');
+
+            const prodWrap = document.getElementById('admin-products-list');
+            prodWrap.innerHTML = catalog.products.map(p => `
+                <div class="p-3 rounded-xl bg-black/30 border border-white/10 flex flex-wrap items-center gap-2">
+                    <span class="text-[10px] px-2 py-0.5 rounded bg-sky-500/15 text-sky-300">${p.category}</span>
+                    <input type="text" value="${p.name}" onchange="editProduct('${p.id}', 'name', this.value)" class="glass-input flex-1 min-w-[140px] rounded-lg px-2.5 py-1.5 text-xs text-white">
+                    <input type="number" step="0.01" value="${p.price}" onchange="editProduct('${p.id}', 'price', this.value)" class="glass-input w-24 rounded-lg px-2.5 py-1.5 text-xs text-white">
+                    <button onclick="toggleProductAvailability('${p.id}')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold ${p.available ? 'bg-emerald-500/15 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">${p.available ? 'Available' : 'Unavailable'}</button>
+                    <button onclick="deleteProduct('${p.id}')" class="px-2 py-1.5 rounded-lg text-[11px] bg-white/10 text-rose-300">Padam</button>
+                </div>`).join('');
+        }
+
+        function toggleServiceAvailability(name) {
+            const catalog = getCatalog();
+            catalog.services[name] = catalog.services[name] === false ? true : false;
+            saveCatalog(catalog);
+            showToast(`${name} dikemas kini.`, 'info');
+        }
+
+        function addProductItem() {
+            const category = document.getElementById('new-prod-cat').value;
+            const name = document.getElementById('new-prod-name').value.trim();
+            const price = parseFloat(document.getElementById('new-prod-price').value);
+            if (!name || isNaN(price) || price <= 0) return showToast('Isi nama & harga yang sah.', 'error');
+            const catalog = getCatalog();
+            catalog.products.unshift({ id: 'p_' + Date.now(), category, name, price: price.toFixed(2), available: true });
+            saveCatalog(catalog);
+            document.getElementById('new-prod-name').value = '';
+            document.getElementById('new-prod-price').value = '';
+            showToast('Produk ditambah.', 'success');
+        }
+
+        function editProduct(id, field, value) {
+            const catalog = getCatalog();
+            catalog.products = catalog.products.map(p => {
+                if (p.id !== id) return p;
+                if (field === 'price') return { ...p, price: (parseFloat(value) || 0).toFixed(2) };
+                return { ...p, [field]: value.trim() || p[field] };
+            });
+            saveCatalog(catalog);
+            showToast('Perubahan produk disimpan.', 'success');
+        }
+
+        function toggleProductAvailability(id) {
+            const catalog = getCatalog();
+            catalog.products = catalog.products.map(p => p.id === id ? { ...p, available: !p.available } : p);
+            saveCatalog(catalog);
+        }
+
+        function deleteProduct(id) {
+            const catalog = getCatalog();
+            catalog.products = catalog.products.filter(p => p.id !== id);
+            saveCatalog(catalog);
+            showToast('Produk dipadam.', 'info');
+        }
+
+        function exportCatalogJSON() {
+            const blob = new Blob([JSON.stringify(getCatalog(), null, 2)], { type: 'application/json' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'kedai-wapi-catalog.json';
+            a.click();
+        }
+
+        function importCatalogJSON(e) {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                try {
+                    const data = JSON.parse(reader.result);
+                    if (!data.services || !Array.isArray(data.products)) throw new Error();
+                    saveCatalog(data);
+                    showToast('Katalog diimport!', 'success');
+                } catch {
+                    showToast('Fail JSON tak sah.', 'error');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function renderAdminOrders() {
+            const orders = getOrders();
+            const container = document.getElementById('orders-list');
+            document.getElementById('stat-waiting').textContent = orders.filter(o => o.status === 'Menunggu').length;
+            document.getElementById('stat-processing').textContent = orders.filter(o => o.status === 'Dalam Proses').length;
+            document.getElementById('stat-done').textContent = orders.filter(o => o.status === 'Siap!').length;
+
+            if (!orders.length) {
+                container.innerHTML = `<div class="glass-card rounded-2xl p-6 text-center text-xs text-slate-400">Belum ada order masuk dalam browser ni.</div>`;
+                return;
+            }
+            container.innerHTML = orders.map(order => `
+                <div class="glass-card rounded-2xl p-4 space-y-3">
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <div class="text-sm font-bold text-white">${order.id} • ${order.category}</div>
+                            <div class="text-xs text-slate-300">${order.item} — <span class="text-sky-400 font-semibold">RM ${order.price}</span></div>
+                            <div class="text-[11px] text-slate-400 mt-0.5">${order.details}</div>
+                        </div>
+                        ${getStatusBadgeHTML(order.status)}
+                    </div>
+                    <div class="text-[11px] text-slate-400 flex flex-wrap justify-between gap-2 border-t border-white/10 pt-2">
+                        <span>${order.customerName} (${order.customerWA})</span>
+                        <span>${order.payment} • ${order.timestamp}</span>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="updateOrderStatus('${order.id}', 'Menunggu')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">Menunggu</button>
+                        <button onclick="updateOrderStatus('${order.id}', 'Dalam Proses')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-sky-500/15 text-sky-300 border border-sky-500/30">Dalam Proses</button>
+                        <button onclick="updateOrderStatus('${order.id}', 'Siap!')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Siap!</button>
+                        <button onclick="deleteOrder('${order.id}')" class="ml-auto px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/30">Padam</button>
+                    </div>
+                </div>`).join('');
+        }
+
+        function updateOrderStatus(orderId, status) {
+            saveOrders(getOrders().map(o => o.id === orderId ? { ...o, status } : o));
+            renderAdminOrders();
+            showToast(`Status ${orderId} ditukar ke "${status}".`, 'success');
+        }
+
+        function deleteOrder(orderId) {
+            saveOrders(getOrders().filter(o => o.id !== orderId));
+            renderAdminOrders();
+            showToast(`Order ${orderId} dipadam.`, 'info');
+        }
+
+        function clearCompletedOrders() {
+            saveOrders(getOrders().filter(o => o.status !== 'Siap!'));
+            renderAdminOrders();
+            showToast('Order yang dah siap dibersihkan.', 'info');
+        }
+    </script>
+</body>
+</html>
